@@ -125,7 +125,8 @@ First, we have to undo what we just did. Here's where we are:
 So let's move the branch backwards, then abandon our new change:
 
 ```console
-$ jj bookmark set push-vmunwxsksqvk -r @- --allow-backwards
+$ jj bookmark set push-vmunwxsksqvk -r @-
+Warning: Moving bookmarks backwards or sideways: push-vmunwxsksqvk
 Moved 1 bookmarks to vmunwxsk 9410db49 push-vmunwxsksqvk* | add a comment to main
 $ jj edit vmunwxsk
 Working copy  (@) now at: vmunwxsk 9410db49 push-vmunwxsksqvk* | add a comment to main

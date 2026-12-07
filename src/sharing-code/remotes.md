@@ -30,7 +30,8 @@ do that like this:
 $ jj edit @-
 Working copy  (@) now at: povouosx f68d1623 remove goodbye message
 Parent commit (@-)      : vvmrvwuz d41c079b refactor printing
-$ jj bookmark set trunk --allow-backwards
+$ jj bookmark set trunk
+Warning: Moving bookmarks backwards or sideways: trunk
 Moved 1 bookmarks to povouosx f68d1623 trunk | remove goodbye message
 $ jj abandon pzkrzopz
 Abandoned 1 commits:
@@ -42,10 +43,11 @@ $ jj log --limit 2
 │  refactor printing
 ```
 
-We need the `--allow-backwards` flag to set the `trunk` branch to the previous
-commit because it is a dangerous operation: if we had pushed `trunk`, things
-would get weird when we try and push now. We've kept it all local, so there's no
-issues with doing this.
+`jj` moves the bookmark, but it warns us first, because moving a bookmark
+backwards is a dangerous operation: if we had pushed `trunk`, things would get
+weird when we try and push now. We've kept it all local, so there's no issues
+with doing this. If you see that warning when you didn't expect it, it usually
+means you've named the wrong revision.
 
 Anyway, let's push `trunk` up to GitHub. A bare `jj git push` won't do it:
 `jj` refuses to create a bookmark on the remote that it doesn't already know

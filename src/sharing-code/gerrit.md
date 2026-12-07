@@ -10,8 +10,13 @@ change evolved over time directly in the UI.
 
 Similar to `jj`'s change IDs, Gerrit associates commits with a common "change"
 using a `Change-Id` footer in the commits. When using the `jj gerrit upload`
-command, the footer is added automatically to all commits in the revset that
-don't already have one.
+command, the footer is added automatically to every uploaded commit that
+doesn't already have one. The footer goes on the copy that `jj` sends to
+Gerrit; our local commits keep their descriptions as they were.
+
+The upload covers more than the revset we name. Any ancestors of those
+revisions that aren't on the remote yet go up too, each as its own change. If
+one of those ancestors is immutable, the upload fails.
 
 ## Push workflow
 
