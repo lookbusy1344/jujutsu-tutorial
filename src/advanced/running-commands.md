@@ -62,7 +62,26 @@ Rewrote 2 commits.
 ```
 
 Every commit that called `foo` now calls `bar`, as if you'd made the rename from
-the start. `jj fix` covers the formatting case with less ceremony; reach for
+the start.
+
+If the command fails on a revision, `jj` throws away whatever it changed there,
+and `jj run` exits with an error. Some tools exit non-zero even when they've
+done useful work, such as a linter that fixes what it can and then reports
+the rest. For those, `--keep-changes` keeps the edits from a failed run. The
+exit status still reports the failure:
+
+```console
+$ jj run -r @ --keep-changes -- sh -c 'echo x > x.txt; false'
+Warning: the command 'sh -c echo x > x.txt; false' failed with exit status: 1
+Hint: Failed revision: lmxlrpwy 74c813c6 feature a
+Rewrote 1 commits.
+Working copy  (@) now at: lmxlrpwy 99e0b8af feature a
+Parent commit (@-)      : rqxotytw 599c3231 initial
+Added 1 files, modified 0 files, removed 0 files
+Error: the command 'sh -c echo x > x.txt; false' failed 1 time(s).
+```
+
+Our `x.txt` made it into the commit, even though the command failed. `jj fix` covers the formatting case with less ceremony; reach for
 `jj run` when the transformation is a real command, not a stdin-to-stdout
 filter.
 

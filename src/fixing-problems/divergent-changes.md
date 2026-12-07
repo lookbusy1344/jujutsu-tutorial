@@ -44,12 +44,15 @@ evolog for something we lost, we find that old commit `6f590d66`, and — maybe
 thinking it's the current version — we point our bookmark at it:
 
 ```console
-$ jj bookmark set feature -r 6f590d66 --allow-backwards
+$ jj bookmark set feature -r 6f590d66
+Warning: Moving bookmarks backwards or sideways: feature
 Moved 1 bookmarks to znquvmmz/1 6f590d66 feature* | (divergent) add an evaluator
 ```
 
-There's the word already. A bookmark keeps a commit visible, and so it keeps
-that commit's *ancestors* visible too. We've just resurrected the entire old
+`jj` did warn us: the old commit isn't a descendant of where `feature` was, so
+this is a sideways move. But a warning isn't a refusal, and the bookmark moved
+anyway. And look at the end of that line: there's the word already. A bookmark
+keeps a commit visible, and so it keeps that commit's *ancestors* visible too. We've just resurrected the entire old
 version of the stack:
 
 ```console
@@ -118,7 +121,8 @@ line is visible and not where we want it. Let's put it back on the current
 version:
 
 ```console
-$ jj bookmark set feature -r cfffda13 --allow-backwards
+$ jj bookmark set feature -r cfffda13
+Warning: Moving bookmarks backwards or sideways: feature
 Moved 1 bookmarks to znquvmmz/0 cfffda13 feature* | (divergent) add an evaluator
 ```
 

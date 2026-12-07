@@ -191,11 +191,20 @@ changed except the new `.jj` directory next to it, so if `jj` turns out not to
 be for you, deleting `.jj` puts everything back.
 
 One gotcha to check first: `git` has two formats for storing refs, and `jj`
-0.47 can only read the older `files` format. On a repository using the newer
-`reftable` format, `jj git init` appears to succeed but imports *nothing* — no
-bookmarks, and a working copy that claims every file is newly added. If you
-see that, don't panic, and don't commit anything: delete the freshly created
-`.jj` directory, migrate the refs, and initialize again:
+0.48 can only read the older `files` format. On a repository using the newer
+`reftable` format, `jj git init` stops with an error and leaves no `.jj`
+directory behind:
+
+```console
+$ jj git init
+Error: Failed to open git repository
+Caused by:
+1: The reference at "HEAD" could not be decoded
+2: Could not decode reference, input="ref: refs/heads/.invalid\n"
+3: This reference uses an unsupported storage backend, such as reftable
+```
+
+Nothing has been changed, so we can migrate the refs and initialize again:
 
 ```console
 $ git rev-parse --show-ref-format

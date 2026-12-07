@@ -13,8 +13,19 @@ or a scratch checkout for a tool that does a lot of work whenever files change.
 
 ## Making one
 
+A new workspace needs somewhere to start. By default, `jj` puts its `@` on the
+closest immutable ancestor of our current `@`. In most repositories that's
+trunk, which is a sensible place to begin unrelated work. Our little repository
+has no remote, so the only immutable commit is the root, and a plain
+`jj workspace add` would give us an empty directory. It says as much, too:
+"Created working copy on top of `revsets.workspace-add` instead of the current
+working copy's parents", with a hint to pass `-r @-`.
+
+We'd like the new workspace to start from `initial`, next to our own `@`, so
+let's take that hint:
+
 ```console
-$ jj workspace add ../feature-b
+$ jj workspace add -r @- ../feature-b
 Created Git worktree for the new workspace.
 Created workspace in "../feature-b"
 Working copy  (@) now at: omvuuyon b1c8e7a0 (empty) (no description set)
@@ -34,13 +45,14 @@ workspace with no `.git` in it, `--no-colocate` skips the worktree.
 
 ```console
 $ jj workspace list
-default: . vtmvqlrp 825c9b05 feature a
+default (current): . vtmvqlrp 825c9b05 feature a
 feature-b: ../feature-b omvuuyon b1c8e7a0 (empty) (no description set)
 ```
 
-The workspace we started in is called `default`. Our new one took its name from
-the directory. We can use `--name` to pick a different name, and `-r` to start
-at a revision other than the default one.
+The workspace we started in is called `default`, and `(current)` marks the one
+we're standing in. Our new one took its name from the directory. We can use
+`--name` to pick a different name. If we always want `-r @-`, we can set
+`revsets.workspace-add = "@-"` in our config, and that becomes the default.
 
 The log shows both, marked with `@` suffixed by the workspace name:
 
