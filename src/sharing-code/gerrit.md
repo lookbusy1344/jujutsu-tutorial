@@ -19,9 +19,11 @@ Gerrit needs a way to recognize that a rewritten commit is a new version of an
 existing change, and its answer predates `jj`: a `Change-Id:` trailer in the
 commit message. That's the same problem `jj`'s change IDs solve, but they are
 two different identifiers. When we upload, `jj` adds the trailer for us,
-deriving it from the `jj` change ID, and leaves any existing trailer alone. We
-don't need to manage it, but don't be surprised to see it in our descriptions
-afterwards.
+deriving it from the `jj` change ID, and leaves any existing trailer alone. The
+trailer goes on the copy that `jj` sends to Gerrit; our local descriptions stay
+as they were. Because of that, the commit ID Gerrit sees doesn't match our
+local one, and `jj gerrit upload --help` shows a `commit_trailers` setting that
+adds the trailer locally if we'd rather the two agree.
 
 ## Uploading
 
@@ -39,9 +41,24 @@ three commits opens three changes, each reviewable on its own, with their
 relationships intact. This is the "stacked" workflow that takes real effort on
 GitHub, and on Gerrit it's just how things work.
 
-Because uploading may *rewrite* our commits — adding missing `Change-Id`
-trailers — as well as push them, I like to dry-run a broad revset before
-running it for real:
+The upload can cover more than the revset we name. Any ancestors of those
+revisions that aren't on the remote yet go up too, each as its own change, so
+`jj gerrit upload -r @-` on top of an unpushed stack sends the whole stack. If
+one of those ancestors is immutable, the upload fails:
+
+```console
+$ jj gerrit upload -r @ --remote-branch main
+Error: Commit 5d90c6a5542c is immutable
+Hint: Could not modify commit: uktuplkl 5d90c6a5 three
+Hint: Immutable commits are used to protect shared history.
+Hint: For more information, see:
+      - https://docs.jj-vcs.dev/latest/config/#set-of-immutable-commits
+      - `jj help -k config`, "Set of immutable commits"
+Hint: This operation would rewrite 1 immutable commits.
+```
+
+Because a narrow revset can still send a lot, I like to dry-run before running
+it for real:
 
 ```console
 $ jj gerrit upload -r 'trunk()..@' --remote-branch main --dry-run
