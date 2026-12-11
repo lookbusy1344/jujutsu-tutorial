@@ -133,7 +133,9 @@ Let's press space again to undo that, and then hit `f` to toggle "folding":
 
 I added empty spaces in a few places, and you can see each individual section
 and line has its own checkbox. We can use the mouse to click, or arrow keys to
-navigate, and space to toggle if we're accepting these changes.
+navigate, and space to toggle if we're accepting these changes. We'll use this
+to pick apart some real work when we get to
+[`jj split`](splitting-changes.md#splitting-interactively).
 
 Once we're done, we can hit `c` to confirm our changes. I'm not selecting any,
 since these were just nonsense stuff I wanted to add to show off the TUI. I

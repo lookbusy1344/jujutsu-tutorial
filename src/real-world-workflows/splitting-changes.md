@@ -78,17 +78,143 @@ as the continuation of the original change.
 
 ## Splitting interactively
 
-Naming paths works when the split falls on file boundaries. Often it doesn't —
-two changes tangled in the same file. Leave off the paths:
+Naming paths works when the split falls on file boundaries. Often it doesn't,
+and we have two jobs tangled up in the same file. Let's say we set out to make
+our program a bit friendlier, and improved a few comments along the way:
 
 ```console
-$ jj split
+$ jj diff --git
+diff --git a/src/main.rs b/src/main.rs
+index ba1a7af2a4..a5b9d9afa0 100644
+--- a/src/main.rs
++++ b/src/main.rs
+@@ -1,6 +1,10 @@ fn main() {
+ /// A "Hello, world!" program.
++///
++/// It is very polite.
+ 
+ fn main() {
+     println!("Hello, world!");
++    println!("How are you?");
++    // Always finish with a farewell.
+     println!("Goodbye, world!");
+ }
 ```
 
-and you get the same TUI we saw with `jj squash -i`, where you pick individual
-hunks and lines. Everything you select goes into the first change, everything
-you don't goes into the second. `jj split -i` does the same thing while still
-letting you narrow to some paths first.
+The new `println!` is our feature. The other three lines are comments, and one
+of them is right up against the line we want to separate it from. With `git`,
+we'd use `git add -p` here, and we'd have to edit the hunk by hand to get
+between those two lines.
+
+Let's run `jj split` without any paths:
+
+```console
+$ jj split -m "explain the program"
+```
+
+This opens the same TUI we saw with `jj squash -i`. It starts out folded, so
+let's hit `f` to see what's inside our file:
+
+```text
+[File] [Edit] [Select] [View]
+( ) src/main.rs                                                            (-)
+        1 /// A "Hello, world!" program.⏎
+  [ ] Section 1/2                                                          [-]
+    [ ] + ///⏎
+    [ ] + /// It is very polite.⏎
+        2 ⏎
+        3 fn main() {⏎
+        4     println!("Hello, world!");⏎
+  [ ] Section 2/2                                                          [-]
+    [ ] +     println!("How are you?");⏎
+    [ ] +     // Always finish with a farewell.⏎
+        5     println!("Goodbye, world!");⏎
+        6 }⏎
+```
+
+Nothing is selected yet. The round brackets show where our cursor is, and
+everything with a pair of brackets can be selected: the whole file, a section,
+or a single line.
+
+We want all of the first section, so we press the down arrow to move to it and
+then space to select it. From the second section we only want the comment, so we
+keep going down until we're on that line, and press space again:
+
+```text
+[File] [Edit] [Select] [View]
+[◐] src/main.rs                                                            [-]
+        1 /// A "Hello, world!" program.⏎
+  [●] Section 1/2                                                          [-]
+    [●] + ///⏎
+    [●] + /// It is very polite.⏎
+        2 ⏎
+        3 fn main() {⏎
+        4     println!("Hello, world!");⏎
+  [◐] Section 2/2                                                          [-]
+    [ ] +     println!("How are you?");⏎
+    (●) +     // Always finish with a farewell.⏎
+        5     println!("Goodbye, world!");⏎
+        6 }⏎
+```
+
+A `●` means that everything there is selected, and a `◐` means that only some of
+it is. The first section is full, the second is half and half, and so the file
+is too. That's what we wanted, so we hit `c` to confirm:
+
+```console
+Selected changes : kuplmqtv 23d99a03 explain the program
+Remaining changes: vszzxyxv 8ee3c72b ask how the world is doing
+Working copy  (@) now at: vszzxyxv 8ee3c72b ask how the world is doing
+Parent commit (@-)      : kuplmqtv 23d99a03 explain the program
+```
+
+What we selected went into the first change, and what we didn't went into the
+second. Let's check that they contain what we think they do. The first one is
+now our parent:
+
+```console
+$ jj diff --git -r @-
+diff --git a/src/main.rs b/src/main.rs
+index ba1a7af2a4..78a4bcae7b 100644
+--- a/src/main.rs
++++ b/src/main.rs
+@@ -1,6 +1,9 @@ fn main() {
+ /// A "Hello, world!" program.
++///
++/// It is very polite.
+ 
+ fn main() {
+     println!("Hello, world!");
++    // Always finish with a farewell.
+     println!("Goodbye, world!");
+ }
+```
+
+All of our comments, and nothing else. And here's what's left in `@`:
+
+```console
+$ jj diff --git
+diff --git a/src/main.rs b/src/main.rs
+index 78a4bcae7b..a5b9d9afa0 100644
+--- a/src/main.rs
++++ b/src/main.rs
+@@ -4,6 +4,7 @@ fn main() {
+ 
+ fn main() {
+     println!("Hello, world!");
++    println!("How are you?");
+     // Always finish with a farewell.
+     println!("Goodbye, world!");
+ }
+```
+
+If you get lost in the TUI, hit `q` to quit, and `jj` leaves the change as it
+was. If you only notice a mistake after confirming, `jj undo` puts the two
+halves back together and you can try again.
+
+We can also pass `-i` along with some paths, and the TUI will only show us those
+files. That's handy when a change is large and we already know roughly where the
+tangled part is.
 
 ## Splitting something other than the working copy
 

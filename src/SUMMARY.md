@@ -19,6 +19,7 @@
     - [Splitting a change with `jj split`](real-world-workflows/splitting-changes.md)
     - [Absorbing changes with `jj absorb`](real-world-workflows/absorbing-changes.md)
     - [Editing a commit's diff with `jj diffedit`](real-world-workflows/editing-a-commit.md)
+    - [Setting work aside without a stash](real-world-workflows/setting-work-aside.md)
 
 - [Branching, merging, and conflicts](branching-merging-and-conflicts/intro.md)
     - [What anonymous branches are, and how to use them](branching-merging-and-conflicts/anonymous-branches.md)
