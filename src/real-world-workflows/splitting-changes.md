@@ -248,9 +248,11 @@ genuinely independent, `-p` makes them siblings instead:
 $ jj split -p DOCS.md -m "add some docs"
 ```
 
-Now you have two changes side by side, both on the original parent — an
-anonymous branch, of the sort we made back in the branching chapter. Handy when
-you split one change into two pull requests that don't depend on each other.
+Now you have two changes side by side, both on the original parent. That's an
+anonymous branch, and we'll learn all about those in
+[the next section](../branching-merging-and-conflicts/anonymous-branches.md).
+It's handy when you split one change into two pull requests that don't depend on
+each other.
 
 ## Where this fits
 
